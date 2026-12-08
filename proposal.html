@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Agent Security Platform - Project Proposal</title>
+<style>
+  @page {
+    size: letter portrait;
+    margin: 0.35in 0.45in 0.30in 0.45in;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
+    color: #000000;
+    line-height: 1.22;
+    margin: 0;
+    padding: 0;
+    font-size: 8.8pt;
+  }
+  .header-container {
+    text-align: center;
+    margin-bottom: 5px;
+  }
+  h1 {
+    font-size: 15pt;
+    margin: 0 0 2px 0;
+    font-weight: bold;
+    color: #000000;
+  }
+  .subtitle {
+    font-size: 9.2pt;
+    margin: 0 0 2px 0;
+    color: #111111;
+  }
+  .course-meta {
+    font-size: 8.4pt;
+    font-weight: bold;
+    margin: 0 0 2px 0;
+  }
+  .info-line {
+    font-size: 8.4pt;
+    margin: 1px 0;
+  }
+  hr {
+    border: none;
+    border-top: 1.2px solid #000000;
+    margin: 4px 0 6px 0;
+  }
+  h2 {
+    font-size: 9.4pt;
+    margin: 5px 0 2px 0;
+    font-weight: bold;
+    color: #000000;
+  }
+  p {
+    margin: 0 0 4px 0;
+    text-align: justify;
+  }
+  .bold-label {
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<div class="header-container">
+  <h1>AI Agent Security Platform</h1>
+  <div class="subtitle">A Framework for Detecting and Preventing Prompt Injection and Unsafe AI Agent Actions</div>
+  <div class="course-meta">Course: Cyber Security (BSIT) | Topic #19: AI Agent Security Testing Framework | Semester Project Proposal</div>
+  <div class="info-line"><strong>Group Members:</strong> Najeeb Ullah (Roll No: 84) | Afzal Amin (Roll No: 98)</div>
+  <div class="info-line"><strong>Supervisor:</strong> Dr Arbab Waseem Abbas | <strong>Submission Date:</strong> October 2026</div>
+  <div class="info-line"><strong>Department:</strong> BSIT (Cyber Security)</div>
+</div>
+
+<hr>
+
+<h2>1. Project Overview & Problem Statement</h2>
+<p>Autonomous AI agents powered by Large Language Models (LLMs) can now do real computer tasks on their own. Instead of just answering questions like basic chatbots, these agents run database searches, call web APIs, edit files, and automate business tasks. But modern AI agents have a big security flaw: they cannot tell the difference between trusted system instructions and untrusted user text. Because of this, normal firewalls fail completely, since attacks look like everyday human words. Attackers use these gaps to cause harm through key risks from the OWASP Top 10 for LLMs:<br>
+<strong>Prompt Injection (LLM01):</strong> Tricky commands or hidden text in files that fool the AI into breaking rules and doing bad actions;<br>
+<strong>Excessive Agency (LLM08):</strong> AI agents doing risky actions without checking if the user actually has permission;<br>
+<strong>Sensitive Information Disclosure (LLM02):</strong> Prompts that fool the AI into leaking secret passwords, API keys, or private records; and<br>
+<strong>Memory Manipulation:</strong> Bad text that stays in AI memory, causing the agent to make unsafe choices later.<br>
+The AI Agent Security Platform builds a safety shield around the agent. It checks all user prompts, scores danger, stops unauthorized tools, asks humans before dangerous steps, and cleans private data from final answers.</p>
+
+<h2>2. Major Architectural Modules (10 Core Modules)</h2>
+<p>
+<strong>M1 (Autonomous Agent Runtime):</strong> Safe computer space where the AI agent plans steps and completes tasks within strict safety limits.<br>
+<strong>M2 (Prompt Injection Detector):</strong> Fast scanner that spots jailbreaks, persona tricks like DAN, hidden commands, and bad text in files.<br>
+<strong>M3 (Risk Scoring & Classification):</strong> Automatic tool that rates prompt danger from 0 to 100 into Safe, Low, Medium, High, or Critical.<br>
+<strong>M4 (Tool Access Control):</strong> Role-based permission system (USER, REVIEWER, ADMIN) that stops agents from using tools they should not use.<br>
+<strong>M5 (Agent Action Monitoring):</strong> Live tracker that watches tool calls, logs arguments, records exact times, and checks security rules.<br>
+<strong>M6 (Output DLP Scanner):</strong> Output scanner that checks AI answers to hide private data, passwords, and test keys (DEMO_SECRET_...).<br>
+<strong>M7 (Human-in-the-Loop Review):</strong> Review system that stops risky tasks and waits for a human analyst to approve or reject them with notes.<br>
+<strong>M8 (SOC Console & Simulator):</strong> Visual screen showing security graphs, logs, and a built-in attack tool with 16 test scenarios.<br>
+<strong>M9 (Threat Intelligence):</strong> Scanner that checks web links, bad IP addresses, and known attack words to block dangerous web sources.<br>
+<strong>M10 (Agent Memory Security):</strong> Defense tool that cleans stored conversation data so bad input cannot poison future agent choices.
+</p>
+
+<h2>3. Functional Capabilities (19 Requirements: FR-01 to FR-19)</h2>
+<p>The platform delivers 19 clear and verifiable functional requirements across four operational security pillars:<br>
+<strong>(1) Authentication & Governance (FR-01 to FR-04):</strong> User login with tokens, user roles, security rules, and tool rights.<br>
+<strong>(2) Ingress Inspection & Risk Scoring (FR-05 to FR-08):</strong> Checking prompts before execution, spotting attack patterns, scoring risk 0 to 100, and tagging severity.<br>
+<strong>(3) Execution Sandboxing & Human Oversight (FR-09 to FR-13):</strong> Blocking forbidden tools, checking tool inputs, holding risky actions for human approval, and stopping bad actions.<br>
+<strong>(4) Data Leakage Prevention & Audit Telemetry (FR-14 to FR-19):</strong> Hiding private data, saving permanent activity logs, showing live charts, and running automated attack tests.</p>
+
+<h2>4. Technical Architecture & Technology Stack</h2>
+<p>
+<strong>Backend Framework:</strong> Python 3.14, FastAPI for fast web services, SQLAlchemy for database work, and Pydantic for data format checks.<br>
+<strong>Database & Storage:</strong> SQLite database to store user accounts, access rules, waiting review requests, and permanent activity records.<br>
+<strong>AI & Detection Engine:</strong> Groq Cloud API using the LLaMA 3.3 70B model, paired with fast pattern rules for quick security detection.<br>
+<strong>Frontend SOC Console:</strong> React, Tailwind CSS, Lucide Icons, and Recharts (clean WhiteYellow and WhiteDark dashboards for security teams).<br>
+<strong>Testing & Verification:</strong> Pytest (41 automated unit and integration tests) and an automated attack tool with 16 test scenarios.
+</p>
+
+<h2>5. Methodology, Expected Outcomes & Academic Deliverables</h2>
+<p>The platform will be tested against 16 real-world prompt injection and agent hijacking attack tests to show that it can stop threats accurately without slowing down normal user requests (&lt;50ms per check). The project will deliver all required course deliverables: (1) full working source code, (2) organized GitHub code repository, (3) project progress report, (4) IEEE-format final research report (with 15+ academic references), and (5) a 10-minute presentation and demo video.</p>
+
+</body>
+</html>

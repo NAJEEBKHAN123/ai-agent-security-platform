@@ -35,14 +35,16 @@ class ApprovalResponse(BaseModel):
 
 @router.get("", response_model=List[ApprovalResponse])
 def list_approvals(
-    status_filter: Optional[str] = Query(default=None, alias="status"),
+    status: Optional[str] = Query(default=None),
+    status_filter: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
     reviewer: User = Depends(require_role([UserRole.REVIEWER, UserRole.ADMIN]))
 ) -> Any:
     """List pending or historical human review items (Reviewers & Admins only)."""
+    filter_val = status or status_filter
     query = db.query(Approval).order_by(Approval.created_at.desc())
-    if status_filter:
-        query = query.filter(Approval.status == status_filter)
+    if filter_val and filter_val != "all":
+        query = query.filter(Approval.status == filter_val)
     return query.all()
 
 

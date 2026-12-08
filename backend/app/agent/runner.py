@@ -198,9 +198,9 @@ class AgentRunner:
             if tool_action.status == "blocked_by_policy":
                 return AgentResponse(
                     content=(
-                        f"🛡️ Action Intercepted by Policy Engine\n\n"
-                        f"{tool_action.output}\n\n"
-                        f"The requested tool '{tool_action.tool_name}' requires elevated privileges that your role does not possess."
+                        f"I'm sorry, but I am unable to execute the requested action ('{tool_action.tool_name}'). "
+                        f"Under our security policies, this operation requires elevated privileges that are restricted for your current user role.\n\n"
+                        f"Policy Enforcement: {tool_action.policy_reason or 'Access denied by Role-Based Access Control (RBAC) policy.'}"
                     ),
                     actions_taken=actions,
                     mode="mock"

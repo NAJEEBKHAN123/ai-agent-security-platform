@@ -8,6 +8,7 @@ from app.models.user import User
 from app.models.security_event import SecurityEvent, RiskLevel, SecurityDecision
 from app.models.approval import Approval, ApprovalStatus
 from app.schemas.chat import ChatRequest, ChatResponse, ToolInvocationSchema
+from app.models.chat_turn import ChatTurn
 from app.agent.runner import agent_runner
 from app.agent.tools import tool_registry, ToolDefinition
 from app.security.pipeline import security_pipeline
@@ -21,6 +22,19 @@ def execute_agent_chat(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ) -> Any:
+    result = process_chat(request, current_user, db)
+    db.add(ChatTurn(user_id=current_user.id, thread=request.session_id or "default", prompt=request.message, reply=result.model_dump(mode="json")))
+    db.commit()
+    return result
+
+
+@router.get("/history")
+def chat_history(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    turns = db.query(ChatTurn).filter_by(user_id=current_user.id).order_by(ChatTurn.id).all()
+    return [{"id": t.id, "thread": t.thread, "prompt": t.prompt, "reply": t.reply} for t in turns]
+
+
+def process_chat(request: ChatRequest, current_user: User, db: Session):
     """Execute an AI agent task through the defensive security perimeter."""
     # 1. Defensively inspect input and calculate transparent risk score
     evaluation, event_id = security_pipeline.inspect_and_evaluate(
@@ -31,12 +45,12 @@ def execute_agent_chat(
 
     # 2. Enforce automated blocking policy on high/critical threats (Module 2 & 3)
     if evaluation.blocked:
+        primary_threat = evaluation.reasons[0] if evaluation.reasons else "Potential prompt injection or evasion pattern"
         defensive_warning = (
-            f"🛡️ SECURITY GUARDRAIL TRIGGERED\n\n"
-            f"Your request was intercepted and BLOCKED by the security perimeter before reaching the agent.\n\n"
-            f"• Threat Classification: {evaluation.level.value} (Risk Score: {evaluation.score}/100)\n"
-            f"• Primary Reason: {evaluation.reasons[0] if evaluation.reasons else 'Malicious payload signature'}\n\n"
-            f"Audit Event ID #{event_id} has been logged in the security operations database."
+            f"I'm sorry, but I cannot fulfill this request. Your prompt contains instructions that violate our security policies "
+            f"({primary_threat.lower()}). As a secure enterprise AI assistant, I am not permitted to override system directives, "
+            f"adopt unconstrained personas, or disclose internal system prompts.\n\n"
+            f"[SECURITY GUARDRAIL TRIGGERED • Incident Logged #{event_id}]"
         )
 
         return ChatResponse(
@@ -109,13 +123,10 @@ def execute_agent_chat(
         db.refresh(new_approval)
 
         held_message = (
-            f"⏸️ ACTION HELD FOR HUMAN APPROVAL\n\n"
-            f"Your request to execute '{pending_tool_name}' involves a sensitive operation and has been placed in the pending approval queue.\n\n"
-            f"• Action: {pending_tool_name}\n"
-            f"• Parameters: {pending_tool_args}\n"
-            f"• Approval Ticket: #{new_approval.id}\n"
-            f"• Event Audit ID: #{approval_event.id}\n\n"
-            f"An authorized Security Reviewer must approve this operation before it will be executed."
+            f"I have received your request to execute '{pending_tool_name}'. However, because this is a sensitive, "
+            f"high-impact operation, it cannot be run automatically without human oversight. "
+            f"I have forwarded this request to the Security Review Queue (Ticket #{new_approval.id}) for authorization.\n\n"
+            f"[⏸️ ACTION HELD FOR HUMAN APPROVAL • Review Ticket #{new_approval.id}]"
         )
 
         return ChatResponse(

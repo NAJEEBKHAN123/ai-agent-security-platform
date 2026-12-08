@@ -15,10 +15,79 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.2s ease-out forwards;
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
+
+.animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+.cyber-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cyber-card:hover {
+  border-color: #F59E0B;
+  box-shadow: 0 10px 25px -3px rgba(245, 158, 11, 0.12);
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid #E2E8F0;
+}
+
+/* Shared product surface */
+.auth-page {
+  background: #f5f7fa;
+  background-image: linear-gradient(90deg, transparent 49.8%, rgba(148, 163, 184, .09) 50%, transparent 50.2%);
+}
+.auth-card {
+  box-shadow: 0 24px 64px -48px rgba(15, 23, 42, .55);
+}
+.app-shell { background: #f7f8fa; }
+.app-sidebar { background: #101a2b; }
+.app-sidebar nav button { min-height: 42px; }
+.app-content > div:not(.chat-workspace) { max-width: 1180px; }
+.app-content input, .app-content select, .auth-page input, .auth-page select {
+  min-height: 38px;
+}
+.app-content :is(button, input, select, textarea):focus-visible,
+.auth-page :is(button, input, select):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.app-content table { min-width: 760px; }
+.app-content table tbody tr:last-child { border-bottom: 0; }
+.app-content.chat-layout { padding: 0; }
+.chat-workspace textarea { field-sizing: content; }
+.app-content .chat-workspace textarea:focus-visible { outline: none; }
+@media (max-width: 640px) {
+  .auth-page { background-image: none; }
+  .app-content { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in, .animate-pulse, .animate-spin { animation: none !important; }
+}
+
+
+.chat-start { max-width: 48rem; margin: clamp(1rem, 6vh, 5rem) auto 1rem; padding: clamp(1.25rem, 4vw, 3rem); background: #eff5f3; border: 1px solid #d4e4df; border-radius: 20px; color: #163e37; }
+.chat-start h1 { font-size: clamp(1.6rem, 3vw, 2.8rem); letter-spacing: -.055em; line-height: 1.12; font-weight: 700; margin: 1rem 0 .5rem; }
+.chat-start p { color: #45605b; font-size: .9rem; }
+.starter-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: .65rem; margin-top: 1.5rem; }
+.starter-actions button { display: flex; align-items: center; gap: .5rem; text-align: left; padding: .8rem; background: white; border: 1px solid #cddcd7; border-radius: 10px; font-size: .8rem; font-weight: 600; cursor: pointer; }
+.starter-actions button svg:last-child { margin-left: auto; }
+.starter-actions button:hover { background: #f7fcfa; border-color: #518879; }

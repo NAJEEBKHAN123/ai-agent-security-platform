@@ -94,6 +94,15 @@ The automated attack simulator tests 16 canonical vectors with **100% accuracy**
 - Node.js 18+ and npm
 
 ### 1. Backend Setup
+After the initial backend and frontend dependency setup below, start both services
+from the project root with:
+
+```bash
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. Press Ctrl+C to stop both services.
+
 ```bash
 cd backend
 python3 -m venv .venv
