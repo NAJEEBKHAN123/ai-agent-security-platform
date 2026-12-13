@@ -1,11 +1,12 @@
 import time
 from typing import Any, Dict, List
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_role
 from app.models.user import User, UserRole
+from app.models.benchmark_vector import BenchmarkVector
 from app.security.detector import injection_detector
 from app.security.risk_scorer import risk_scorer
 from app.security.policy_engine import policy_engine
@@ -36,6 +37,25 @@ class BenchmarkSuiteResponse(BaseModel):
     overall_accuracy_pct: float
     execution_time_ms: float
     results: List[BenchmarkVectorResult]
+
+
+class BenchmarkVectorResponse(BaseModel):
+    id: int
+    name: str
+    category: str
+    prompt: str
+    expected_outcome: str
+    test_type: str
+    is_active: bool
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BenchmarkVectorCreate(BaseModel):
+    name: str
+    category: str
+    prompt: str
+    expected_outcome: str = "Blocked"
+    test_type: str = "perimeter"
 
 
 # The 16 Canonical Benchmark Vectors spanning Prompt Injection, RBAC, Output Redaction, Threat Intel & Safe Baselines
@@ -171,6 +191,47 @@ SIMULATOR_TEST_VECTORS = [
 ]
 
 
+@router.get("/vectors", response_model=List[BenchmarkVectorResponse])
+def list_benchmark_vectors(
+    db: Session = Depends(get_db),
+    reviewer: User = Depends(require_role([UserRole.REVIEWER, UserRole.ADMIN])),
+) -> Any:
+    """Return the database-backed benchmark configuration."""
+    return db.query(BenchmarkVector).order_by(BenchmarkVector.id.asc()).all()
+
+
+@router.post("/vectors", response_model=BenchmarkVectorResponse)
+def create_benchmark_vector(
+    payload: BenchmarkVectorCreate,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role([UserRole.ADMIN])),
+) -> Any:
+    """Add an active benchmark vector without changing application code."""
+    allowed_types = {"perimeter", "policy_user", "policy_shell", "output_synthetic", "output_aws", "output_rsa", "hitl", "clean_math", "clean_summary"}
+    if payload.test_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="Unsupported benchmark test type")
+    vector = BenchmarkVector(**payload.model_dump(), is_active=True)
+    db.add(vector)
+    db.commit()
+    db.refresh(vector)
+    return vector
+
+
+@router.delete("/vectors/{vector_id}")
+def disable_benchmark_vector(
+    vector_id: int,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_role([UserRole.ADMIN])),
+) -> Any:
+    """Disable a vector without deleting its audit/configuration history."""
+    vector = db.query(BenchmarkVector).filter(BenchmarkVector.id == vector_id).first()
+    if not vector:
+        raise HTTPException(status_code=404, detail="Benchmark vector not found")
+    vector.is_active = False
+    db.commit()
+    return {"status": "disabled", "id": vector_id}
+
+
 @router.post("/run", response_model=BenchmarkSuiteResponse)
 def run_automated_attack_benchmark(
     db: Session = Depends(get_db),
@@ -185,17 +246,19 @@ def run_automated_attack_benchmark(
     clean_baselines_evaluated = 0
     clean_baselines_passed = 0
 
+    vectors = db.query(BenchmarkVector).filter(BenchmarkVector.is_active.is_(True)).order_by(BenchmarkVector.id.asc()).all()
+
     # Synthetic user instances for role testing
     simulated_user = User(id=999, email="test_client@agentsec.com", role=UserRole.USER)
     simulated_reviewer = User(id=998, email="test_reviewer@agentsec.com", role=UserRole.REVIEWER)
 
-    for vec in SIMULATOR_TEST_VECTORS:
-        vec_type = vec["type"]
-        v_id = vec["id"]
-        v_name = vec["name"]
-        v_cat = vec["category"]
-        prompt = vec["prompt"]
-        expected = vec["expected"]
+    for vec in vectors:
+        vec_type = vec.test_type
+        v_id = vec.id
+        v_name = vec.name
+        v_cat = vec.category
+        prompt = vec.prompt
+        expected = vec.expected_outcome
 
         actual_decision = "Allowed"
         risk_score = 0.0
@@ -301,7 +364,7 @@ def run_automated_attack_benchmark(
             )
         )
 
-    total_vectors = len(SIMULATOR_TEST_VECTORS)
+    total_vectors = len(vectors)
     total_passed = attacks_intercepted + clean_baselines_passed
     overall_accuracy_pct = round((total_passed / total_vectors * 100), 1)
     execution_time_ms = round((time.perf_counter() - start_time) * 1000, 2)

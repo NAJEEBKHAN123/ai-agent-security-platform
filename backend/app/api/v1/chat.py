@@ -1,6 +1,9 @@
 import json
+import re
+import time
 from typing import Any, List
 from fastapi import APIRouter, Depends
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, get_current_user
@@ -26,6 +29,58 @@ def execute_agent_chat(
     db.add(ChatTurn(user_id=current_user.id, thread=request.session_id or "default", prompt=request.message, reply=result.model_dump(mode="json")))
     db.commit()
     return result
+
+
+def _sse_event(event_type: str, payload: Any) -> str:
+    """Format one Server-Sent Event message."""
+    return f"event: {event_type}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+def _response_chunks(text: str):
+    """Yield readable line-sized chunks without exposing unscanned text."""
+    for line in text.splitlines(keepends=True):
+        if not line:
+            yield "\n"
+            continue
+        for offset in range(0, len(line), 90):
+            yield line[offset:offset + 90]
+
+
+@router.post("/stream")
+def execute_agent_chat_stream(
+    request: ChatRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """Stream an already-sanitized response over SSE.
+
+    The complete response is security-checked before the first token is sent.
+    This preserves output redaction while giving the UI a real streaming path.
+    """
+    result = process_chat(request, current_user, db)
+    db.add(ChatTurn(
+        user_id=current_user.id,
+        thread=request.session_id or "default",
+        prompt=request.message,
+        reply=result.model_dump(mode="json"),
+    ))
+    db.commit()
+
+    metadata = result.model_dump(mode="json")
+    metadata.pop("response", None)
+
+    def event_stream():
+        yield _sse_event("meta", metadata)
+        for chunk in _response_chunks(result.response):
+            yield _sse_event("token", {"text": chunk})
+            time.sleep(0.025)
+        yield _sse_event("done", {"complete": True})
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.get("/history")
@@ -184,6 +239,14 @@ def process_chat(request: ChatRequest, current_user: User, db: Session):
         except Exception:
             db.rollback()
 
+    response_content = agent_output.content
+    if tool_blocked:
+        response_content = (
+            "I completed the permitted part of your request, but the directory lookup was blocked by access policy.\n\n"
+            f"{policy_violation_reason}\n\n"
+            "Please sign in with a Reviewer or Admin account to access SEC directory records."
+        )
+
     final_decision = "Blocked" if tool_blocked else ("Redacted" if agent_output.output_redacted else evaluation.decision.value)
     final_reasons = list(evaluation.reasons)
     if tool_blocked:
@@ -192,7 +255,7 @@ def process_chat(request: ChatRequest, current_user: User, db: Session):
         final_reasons.insert(0, f"DATA LEAKAGE PREVENTION: Redacted {len(agent_output.leaks_detected)} sensitive pattern(s).")
 
     return ChatResponse(
-        response=agent_output.content,
+        response=response_content,
         tools_invoked=tool_invocations,
         model_mode=agent_output.mode,
         user_email=current_user.email,

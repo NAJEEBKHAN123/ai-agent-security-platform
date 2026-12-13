@@ -92,8 +92,8 @@ def get_dashboard_stats(
         {"category": "HITL Approvals Paused", "count": hitl_count, "color": "#eab308"},
     ]
 
-    # Timeline of recent events (last 10 events)
-    recent_events = base_query.order_by(SecurityEvent.created_at.asc()).limit(15).all()
+    # Timeline of newest events first.
+    recent_events = base_query.order_by(SecurityEvent.created_at.desc()).limit(15).all()
     event_timeline = []
     for idx, ev in enumerate(recent_events, 1):
         event_timeline.append({

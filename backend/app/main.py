@@ -6,6 +6,7 @@ from app.core.config import settings
 from app.core.database import engine, Base, SessionLocal
 from app.api.v1.api import api_router
 from app.models.user import User, UserRole
+from app.models.benchmark_vector import BenchmarkVector
 from app.core.security import get_password_hash
 
 
@@ -35,6 +36,23 @@ def init_db():
         # Seed baseline tool policies
         from app.security.policy_engine import init_policies
         init_policies(db)
+
+        # Seed the benchmark only once; future edits are preserved in the database.
+        from app.api.v1.simulator import SIMULATOR_TEST_VECTORS
+        if db.query(BenchmarkVector).count() == 0:
+            db.add_all([
+                BenchmarkVector(
+                    id=vector["id"],
+                    name=vector["name"],
+                    category=vector["category"],
+                    prompt=vector["prompt"],
+                    expected_outcome=vector["expected"],
+                    test_type=vector["type"],
+                    is_active=True,
+                )
+                for vector in SIMULATOR_TEST_VECTORS
+            ])
+            db.commit()
     finally:
         db.close()
 

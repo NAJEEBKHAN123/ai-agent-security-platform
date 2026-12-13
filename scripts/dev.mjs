@@ -47,5 +47,5 @@ function start(name, command, args, cwd) {
 process.on('SIGINT', () => stop(0));
 process.on('SIGTERM', () => stop(0));
 
-start('Backend', python, ['-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', '8000'], path.join(root, 'backend'));
+start('Backend', python, ['-m', 'uvicorn', 'main:app', '--host', '127.0.0.1', '--port', '8000', '--reload'], path.join(root, 'backend'));
 start('Frontend', process.execPath, [vite, '--host', '127.0.0.1', '--port', '5173', '--strictPort'], path.join(root, 'frontend'));
