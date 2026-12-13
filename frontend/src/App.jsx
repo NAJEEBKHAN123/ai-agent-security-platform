@@ -41,7 +41,6 @@ import {
   Braces,
   Code2,
   Gauge,
-  Menu,
   LockKeyhole,
 } from 'lucide-react';
 import {
@@ -900,43 +899,6 @@ export default function App() {
 
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 flex flex-col h-dvh overflow-hidden min-w-0">
-        {/* Top Header */}
-        <header className="h-16 border-b border-zinc-600 bg-zinc-800 px-4 sm:px-8 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg bg-zinc-700 border border-zinc-600 text-zinc-100 cursor-pointer"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-            <div>
-              <h2 className="text-base font-bold text-white">
-                {activeTab === 'chat' && 'Agent Security Console'}
-                {activeTab === 'dashboard' && 'SOC Analytics Dashboard'}
-                {activeTab === 'simulator' && '16-Vector Defense Benchmark'}
-                {activeTab === 'policies' && 'Tool-Level Access Control (RBAC)'}
-                {activeTab === 'approvals' && 'Human-in-the-Loop Review Queue'}
-                {activeTab === 'events' && 'Security Audit Trail'}
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-zinc-100 bg-zinc-700 px-3 py-1.5 rounded-lg border border-zinc-600">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{healthStatus?.status === 'ok' ? 'Service online' : 'Service unavailable'}</span>
-            </div>
-
-            <button
-              onClick={handleSignOut}
-              className="px-3 py-1.5 rounded-lg bg-zinc-700 hover:bg-zinc-600 border border-zinc-600 text-zinc-100 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5"
-            >
-              <LogOut className="w-3.5 h-3.5 text-zinc-100" />
-              <span>Sign Out</span>
-            </button>
-          </div>
-        </header>
-
         {/* Dynamic View Body */}
         <div className={activeTab === 'chat' ? 'app-content chat-layout flex flex-1 min-h-0 min-w-0' : 'app-content flex-1 overflow-y-auto p-4 sm:p-8 min-w-0'}>
           {/* TAB 1: AGENT CHAT CONSOLE */}
