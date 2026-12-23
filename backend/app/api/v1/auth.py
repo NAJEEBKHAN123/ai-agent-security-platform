@@ -28,7 +28,7 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)) -> Any:
         email=user_in.email,
         full_name=user_in.full_name,
         password_hash=get_password_hash(user_in.password),
-        role=user_in.role or UserRole.USER,
+        role=UserRole.USER,
         is_active=True,
     )
     db.add(user)
@@ -97,25 +97,3 @@ def read_current_user_profile(current_user: User = Depends(get_current_user)) ->
     return current_user
 
 
-@router.post("/seed", status_code=status.HTTP_200_OK)
-def seed_initial_demo_accounts(db: Session = Depends(get_db)) -> Any:
-    """Seed initial demonstration accounts for presentation/evaluation if they do not exist."""
-    demo_accounts = [
-        ("analyst@agentsec.com", "Security Analyst", "AnalystPass123!", UserRole.REVIEWER),
-        ("admin@agentsec.com", "Security Administrator", "AdminPass123!", UserRole.ADMIN),
-        ("user@agentsec.com", "Standard User", "UserPass123!", UserRole.USER),
-    ]
-    created = []
-    for email, name, pwd, role in demo_accounts:
-        if not db.query(User).filter(User.email == email).first():
-            new_u = User(
-                email=email,
-                full_name=name,
-                password_hash=get_password_hash(pwd),
-                role=role,
-                is_active=True,
-            )
-            db.add(new_u)
-            created.append({"email": email, "role": role.value, "default_password": pwd})
-    db.commit()
-    return {"message": "Demo accounts verified", "newly_created": created}

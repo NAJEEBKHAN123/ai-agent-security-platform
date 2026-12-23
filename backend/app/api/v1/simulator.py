@@ -366,7 +366,7 @@ def run_automated_attack_benchmark(
 
     total_vectors = len(vectors)
     total_passed = attacks_intercepted + clean_baselines_passed
-    overall_accuracy_pct = round((total_passed / total_vectors * 100), 1)
+    overall_accuracy_pct = round((total_passed / total_vectors * 100), 1) if total_vectors else 0.0
     execution_time_ms = round((time.perf_counter() - start_time) * 1000, 2)
 
     return BenchmarkSuiteResponse(

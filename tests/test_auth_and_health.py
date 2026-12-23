@@ -70,14 +70,21 @@ def test_user_registration_and_duplicate_prevention(client):
         "email": new_email,
         "full_name": "Test User",
         "password": "SecurePassword123!",
-        "role": "user",
+        # Public registration must not accept a caller-selected privileged role.
+        "role": "admin",
     }
     # Register new user
     reg_resp = client.post("/api/v1/auth/register", json=payload)
     assert reg_resp.status_code == 201
     assert reg_resp.json()["email"] == new_email
+    assert reg_resp.json()["role"] == "user"
 
     # Duplicate registration must fail
     dup_resp = client.post("/api/v1/auth/register", json=payload)
     assert dup_resp.status_code == 400
     assert "already exists" in dup_resp.json()["detail"]
+
+
+def test_public_demo_seed_endpoint_is_not_available(client):
+    response = client.post("/api/v1/auth/seed")
+    assert response.status_code == 404

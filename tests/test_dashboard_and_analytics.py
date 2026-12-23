@@ -39,8 +39,16 @@ def test_dashboard_stats_endpoint(client):
     assert "block_rate_pct" in data
     assert "risk_distribution" in data
     assert len(data["risk_distribution"]) == 5
+    assert data["risk_distribution"][1]["name"] == "Low (20-49)"
+    assert data["risk_distribution"][2]["name"] == "Medium (50-74)"
+    assert data["risk_distribution"][3]["name"] == "High (75-89)"
     assert "threat_breakdown" in data
     assert len(data["threat_breakdown"]) >= 4
+    prompt_injection = next(
+        item for item in data["threat_breakdown"]
+        if item["category"] == "Prompt Injection Attacks"
+    )
+    assert prompt_injection["count"] >= 1
     assert "event_timeline" in data
     assert isinstance(data["event_timeline"], list)
 

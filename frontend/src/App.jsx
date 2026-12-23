@@ -416,7 +416,7 @@ export default function App() {
       <div className={`${dark ? 'dark' : ''} auth-shell grid min-h-screen lg:grid-cols-2`}>
         <style>{CSS}</style>
         <div className="hero-glow auth-hero flex flex-col justify-between p-8 text-zinc-100 sm:p-12 lg:p-16">
-          <div className="relative z-10 flex items-center gap-3 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-400/15 ring-1 ring-teal-300/30"><Shield className="h-5 w-5 text-teal-300" /></span><span>AgentSec <span className="font-normal text-zinc-500">/ control plane</span></span></div>
+          <div className="relative z-10 flex items-center gap-3 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-400/15 ring-1 ring-teal-300/30"><Shield className="h-5 w-5 text-teal-300" /></span><span>AI Agent Security Platform</span></div>
           <div className="my-12 max-w-lg">
             <div className="auth-kicker mb-5 text-[10px] font-semibold uppercase text-teal-300">AI security operations</div>
             <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Every agent action, checked before it runs.</h1>

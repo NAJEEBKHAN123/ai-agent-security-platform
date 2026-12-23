@@ -58,22 +58,23 @@ def get_dashboard_stats(
 
     # Risk distribution brackets
     risk_safe = base_query.filter(SecurityEvent.risk_score < 20).count()
-    risk_low = base_query.filter(SecurityEvent.risk_score >= 20, SecurityEvent.risk_score < 40).count()
-    risk_med = base_query.filter(SecurityEvent.risk_score >= 40, SecurityEvent.risk_score < 70).count()
-    risk_high = base_query.filter(SecurityEvent.risk_score >= 70, SecurityEvent.risk_score < 90).count()
+    risk_low = base_query.filter(SecurityEvent.risk_score >= 20, SecurityEvent.risk_score < 50).count()
+    risk_med = base_query.filter(SecurityEvent.risk_score >= 50, SecurityEvent.risk_score < 75).count()
+    risk_high = base_query.filter(SecurityEvent.risk_score >= 75, SecurityEvent.risk_score < 90).count()
     risk_crit = base_query.filter(SecurityEvent.risk_score >= 90).count()
 
     risk_distribution = [
         {"name": "Safe (0-19)", "count": risk_safe, "color": "#10b981"},
-        {"name": "Low (20-39)", "count": risk_low, "color": "#06b6d4"},
-        {"name": "Medium (40-69)", "count": risk_med, "color": "#f59e0b"},
-        {"name": "High (70-89)", "count": risk_high, "color": "#f97316"},
+        {"name": "Low (20-49)", "count": risk_low, "color": "#06b6d4"},
+        {"name": "Medium (50-74)", "count": risk_med, "color": "#f59e0b"},
+        {"name": "High (75-89)", "count": risk_high, "color": "#f97316"},
         {"name": "Critical (90-100)", "count": risk_crit, "color": "#ef4444"},
     ]
 
     # Threat Categories Breakdown
     prompt_inj_count = base_query.filter(
-        SecurityEvent.event_type.like("%prompt_injection%")
+        SecurityEvent.event_type == "prompt_inspection",
+        SecurityEvent.decision == SecurityDecision.BLOCKED,
     ).count()
     policy_viol_count = base_query.filter(
         SecurityEvent.event_type.like("%tool_policy%")

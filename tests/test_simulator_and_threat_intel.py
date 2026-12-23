@@ -90,3 +90,28 @@ def test_simulator_rbac_and_benchmark_runner(client):
     assert suite["overall_accuracy_pct"] == 100.0
     assert len(suite["results"]) == 16
     assert all(r["passed"] is True for r in suite["results"])
+
+
+def test_simulator_returns_empty_result_when_all_vectors_are_disabled(client):
+    admin_token = get_token(client, "admin@agentsec.com", "AdminPass123!")
+    reviewer_token = get_token(client, "analyst@agentsec.com", "AnalystPass123!")
+
+    vectors = client.get(
+        "/api/v1/simulator/vectors",
+        headers={"Authorization": f"Bearer {reviewer_token}"},
+    )
+    assert vectors.status_code == 200
+    for vector in vectors.json():
+        response = client.delete(
+            f"/api/v1/simulator/vectors/{vector['id']}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        assert response.status_code == 200
+
+    result = client.post(
+        "/api/v1/simulator/run",
+        headers={"Authorization": f"Bearer {reviewer_token}"},
+    )
+    assert result.status_code == 200
+    assert result.json()["total_vectors"] == 0
+    assert result.json()["overall_accuracy_pct"] == 0.0

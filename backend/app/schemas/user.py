@@ -14,7 +14,6 @@ class UserCreate(BaseModel):
     email: EmailStr
     full_name: Optional[str] = None
     password: str = Field(min_length=6, description="Password with minimum 6 characters")
-    role: Optional[UserRole] = UserRole.USER
 
 
 class UserLogin(BaseModel):
